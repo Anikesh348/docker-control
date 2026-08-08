@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Docker Control favicon">
+  <defs>
+    <linearGradient id="bg" x1="10" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F172A" />
+      <stop offset="1" stop-color="#111827" />
+    </linearGradient>
+    <linearGradient id="accent" x1="18" y1="16" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67E8F9" />
+      <stop offset="0.55" stop-color="#38BDF8" />
+      <stop offset="1" stop-color="#22C55E" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#bg)" />
+  <path d="M22 23h8v8h-8v-8Zm0 10h8v8h-8v-8Zm10-10h8v8h-8v-8Z" fill="url(#accent)" opacity=".95" />
+  <path d="M22 42c0 2.761 2.239 5 5 5h10c5.523 0 10-4.477 10-10 0-2.761-2.239-5-5-5h-2c0 4.418-3.582 8-8 8h-10v2Z" fill="url(#accent)" />
+  <path d="M18 16c-1.105 0-2 .895-2 2v28c0 4.418 3.582 8 8 8h24c1.105 0 2-.895 2-2V18c0-1.105-.895-2-2-2H18Zm0 4h28v24c0 2.209-1.791 4-4 4H24c-3.314 0-6-2.686-6-6V20Z" fill="#E2E8F0" opacity=".14" />
+  <path d="M21 20h22" stroke="#E2E8F0" stroke-opacity=".2" stroke-width="2" stroke-linecap="round" />
+</svg>
