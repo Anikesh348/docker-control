@@ -7,4 +7,6 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo
+fleet-agents.json
+secrets/
 .DS_Store

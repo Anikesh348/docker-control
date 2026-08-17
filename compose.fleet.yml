@@ -1,0 +1,47 @@
+services:
+  hub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DOCKER_CONTROL_MODE: hub
+      FLEET_CONFIG_PATH: /config/agents.json
+      CORS_ALLOWED_ORIGINS: http://localhost:${FRONTEND_HOST_PORT:-3013}
+    volumes:
+      - ${FLEET_CONFIG_FILE:-./fleet-agents.json}:/config/agents.json:ro
+      - ${FLEET_SECRETS_DIR:-./secrets}:/run/secrets/docker-control:ro
+    restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - backend
+
+  local-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DOCKER_CONTROL_MODE: agent
+      AGENT_ID: ${LOCAL_AGENT_ID:-local}
+      AGENT_NAME: ${LOCAL_AGENT_NAME:-Local Docker}
+      AGENT_TOKEN_FILE: /run/secrets/docker-control/local-agent.token
+      AGENT_DOCKER_ENABLED: "true"
+      AGENT_JOURNAL_ENABLED: ${AGENT_JOURNAL_ENABLED:-false}
+      JOURNAL_NSENTER: ${JOURNAL_NSENTER:-false}
+      JOURNAL_UNITS: ${JOURNAL_UNITS:-}
+      AGENT_CONTAINER_CONTROL: ${LOCAL_AGENT_CONTAINER_CONTROL:-false}
+      DOCKER_SOCKET_PATH: /var/run/docker.sock
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${LOCAL_AGENT_TOKEN_FILE:-./secrets/local-agent.token}:/run/secrets/docker-control/local-agent.token:ro
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - hub
+    ports:
+      - "${FRONTEND_BIND_ADDRESS:-127.0.0.1}:${FRONTEND_HOST_PORT:-3013}:3000"
+    restart: unless-stopped

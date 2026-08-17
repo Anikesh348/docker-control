@@ -1,0 +1,32 @@
+[Unit]
+Description=Docker Control fleet log agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=docker-control-agent
+Group=docker-control-agent
+SupplementaryGroups=systemd-journal
+EnvironmentFile=/etc/docker-control-agent.env
+WorkingDirectory=/opt/docker-control-agent
+ExecStart=/opt/docker-control-agent/.venv/bin/uvicorn app.main:app --host ${AGENT_BIND_ADDRESS} --port ${AGENT_PORT}
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

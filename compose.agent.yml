@@ -1,0 +1,22 @@
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DOCKER_CONTROL_MODE: agent
+      AGENT_ID: ${AGENT_ID:?Set AGENT_ID}
+      AGENT_NAME: ${AGENT_NAME:-Docker host}
+      AGENT_TOKEN_FILE: /run/secrets/docker-control/agent.token
+      AGENT_DOCKER_ENABLED: "true"
+      AGENT_JOURNAL_ENABLED: ${AGENT_JOURNAL_ENABLED:-false}
+      JOURNAL_NSENTER: ${JOURNAL_NSENTER:-false}
+      JOURNAL_UNITS: ${JOURNAL_UNITS:-}
+      AGENT_CONTAINER_CONTROL: ${AGENT_CONTAINER_CONTROL:-false}
+      DOCKER_SOCKET_PATH: /var/run/docker.sock
+    ports:
+      - "${AGENT_BIND_ADDRESS:-127.0.0.1}:${AGENT_HOST_PORT:-3012}:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${AGENT_TOKEN_FILE:-./secrets/agent.token}:/run/secrets/docker-control/agent.token:ro
+    restart: unless-stopped

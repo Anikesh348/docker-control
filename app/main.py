@@ -9,11 +9,13 @@ from contextlib import contextmanager
 from threading import Lock
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
 from app.docker_service import DockerService
+from app.fleet import app_mode
+from app.fleet_api import router as fleet_router
 
 
 logging.basicConfig(
@@ -36,6 +38,19 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def isolate_runtime_mode(request: Request, call_next):
+    mode = app_mode()
+    path = request.url.path
+    if mode == "agent" and path != "/status" and not path.startswith("/agent/v1/"):
+        return Response(status_code=status.HTTP_404_NOT_FOUND)
+    if mode == "hub" and (path.startswith("/containers") or path.startswith("/agent/v1/")):
+        return Response(status_code=status.HTTP_404_NOT_FOUND)
+    return await call_next(request)
+
+
+app.include_router(fleet_router)
 
 
 def get_docker_service() -> DockerService:

@@ -466,3 +466,27 @@ def test_docker_service_decodes_framed_logs_stream() -> None:
     decoded = "".join(DockerService._decode_logs_stream(StubResponse(framed_payload)))
 
     assert decoded == "line-one\nline-two\n"
+
+
+def test_docker_log_stream_yields_heartbeat_while_socket_is_idle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class StubResponse:
+        def __init__(self) -> None:
+            self.reads = 0
+
+        def fileno(self) -> int:
+            return 1
+
+        def read(self, _size: int) -> bytes:
+            self.reads += 1
+            return b""
+
+    readiness = iter([([], [], []), ([object()], [], [])])
+    monkeypatch.setattr("app.docker_service.select.select", lambda *_args: next(readiness))
+    response = StubResponse()
+    stream = DockerService._decode_logs_stream(response)
+
+    assert next(stream) == ""
+    assert list(stream) == []
+    assert response.reads == 1

@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+import select
 import socket
 import time
 from dataclasses import dataclass
@@ -397,6 +398,17 @@ class DockerService:
         read_chunk = getattr(response, "read1", response.read)
 
         while True:
+            if hasattr(response, "fileno"):
+                try:
+                    readable, _, _ = select.select([response], [], [], 1.0)
+                except (OSError, ValueError):
+                    readable = [response]
+                if not readable:
+                    # Return control to Starlette regularly so a disconnected
+                    # SSE consumer can cancel this synchronous generator.
+                    yield ""
+                    continue
+
             chunk = read_chunk(4096)
             if not chunk:
                 if buffer:

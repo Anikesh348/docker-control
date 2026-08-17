@@ -1,0 +1,17 @@
+{
+  "agents": [
+    {
+      "id": "local",
+      "name": "Local Docker",
+      "url": "http://local-agent:3000",
+      "token_file": "/run/secrets/docker-control/local-agent.token"
+    },
+    {
+      "id": "remote-host",
+      "name": "Remote host",
+      "url": "http://192.0.2.10:3012",
+      "token_file": "/run/secrets/docker-control/remote-host.token"
+    }
+  ]
+}
+
